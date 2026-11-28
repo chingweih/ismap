@@ -1,4 +1,4 @@
-import { captionBounds, captionLines, imagePixels, imageTheme, pngBounds } from "./design";
+import { captionBounds, captionLines, imageTheme } from "./design";
 
 export function ImageCaption({ title, message }: { title: string; message: string }) {
   return (
@@ -7,44 +7,23 @@ export function ImageCaption({ title, message }: { title: string; message: strin
         position: "absolute",
         display: "flex",
         flexDirection: "column",
-        ...pngBounds(captionBounds),
+        ...captionBounds,
       }}
     >
       <div
         style={{
           fontFamily: imageTheme.headingFont,
-          fontSize: imagePixels(23.2),
+          fontSize: 23.2,
           fontWeight: 700,
-          lineHeight: `${imagePixels(captionLines.title)}px`,
+          lineHeight: `${captionLines.title}px`,
           color: imageTheme.ink,
         }}
       >
         {title}
       </div>
-      <div
-        style={{
-          height: imagePixels(captionLines.divider.height),
-          marginTop: imagePixels(captionLines.divider.marginTop),
-          marginBottom: imagePixels(captionLines.divider.marginBottom),
-          borderTop: imageTheme.rule,
-        }}
-      />
-      <div
-        style={{
-          fontSize: imagePixels(12.992),
-          lineHeight: `${imagePixels(captionLines.message)}px`,
-        }}
-      >
-        {message}
-      </div>
-      <div
-        style={{
-          display: "flex",
-          marginTop: "auto",
-          fontSize: imagePixels(8),
-          lineHeight: `${imagePixels(10)}px`,
-        }}
-      >
+      <div style={{ ...captionLines.divider, borderTop: imageTheme.rule }} />
+      <div style={{ fontSize: 12.992, lineHeight: `${captionLines.message}px` }}>{message}</div>
+      <div style={{ display: "flex", marginTop: "auto", fontSize: 8, lineHeight: "10px" }}>
         ismap.<span style={{ fontWeight: 700 }}>ethanhuang.me</span>
       </div>
     </div>

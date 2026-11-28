@@ -4,7 +4,7 @@ import { HttpApiBuilder } from "effect/http-api";
 import { WorkerBindings } from "../bindings";
 import { boardClick } from "../tic-tac-toe/board";
 import { boardImage } from "../tic-tac-toe/image";
-import { IsmapApi, pngContentType, ticTacToePath } from "./api";
+import { IsmapApi, svgContentType, ticTacToePath } from "./api";
 
 const coordinate = Schema.String.check(Schema.isPattern(/^\d{1,3}$/)).pipe(
   Schema.decodeTo(Schema.NumberFromString),
@@ -38,7 +38,7 @@ export const TicTacToeHandlers = HttpApiBuilder.group(IsmapApi, "ticTacToe", (ha
       Effect.succeed(
         HttpServerResponse.empty({
           status: 200,
-          headers: { ...fresh, "Content-Type": pngContentType },
+          headers: { ...fresh, "Content-Type": svgContentType },
         }),
       ),
     )

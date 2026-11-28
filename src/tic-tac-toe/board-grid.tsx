@@ -1,8 +1,6 @@
 import type { CSSProperties } from "react";
-import { artworkBounds, imagePixels, imageTheme } from "../images/design";
+import { artworkBounds, imageTheme } from "../images/design";
 import { grid, type Board } from "./board";
-
-const cellPixels = imagePixels(grid.cellSize);
 
 function BoardCell({ mark, index }: { mark: Board[number]; index: number }) {
   const column = index % grid.columns;
@@ -13,14 +11,14 @@ function BoardCell({ mark, index }: { mark: Board[number]; index: number }) {
     display: "flex",
     alignItems: "center",
     justifyContent: "center",
-    left: column * cellPixels,
-    top: row * cellPixels,
-    width: cellPixels,
-    height: cellPixels,
+    left: column * grid.cellSize,
+    top: row * grid.cellSize,
+    width: grid.cellSize,
+    height: grid.cellSize,
     borderRight: imageTheme.rule,
     borderBottom: imageTheme.rule,
     fontFamily: imageTheme.bodyFont,
-    fontSize: imagePixels(38),
+    fontSize: 38,
     fontWeight: 700,
     color: imageTheme.ink,
   };
@@ -36,8 +34,8 @@ export function BoardGrid({ board }: { board: Board }) {
       style={{
         position: "relative",
         display: "flex",
-        width: imagePixels(artworkBounds.width),
-        height: imagePixels(artworkBounds.height),
+        width: artworkBounds.width,
+        height: artworkBounds.height,
       }}
     >
       {board.map((mark, index) => (
