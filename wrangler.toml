@@ -1,0 +1,19 @@
+name = "ismap"
+main = "src/worker.ts"
+compatibility_date = "2026-11-28"
+workers_dev = false
+preview_urls = false
+routes = [{ pattern = "ismap.ethanhuang.me", custom_domain = true }]
+
+[exports.TicTacToe]
+type = "durable-object"
+storage = "sqlite"
+
+[[durable_objects.bindings]]
+name = "TIC_TAC_TOE"
+class_name = "TicTacToe"
+
+[[rules]]
+type = "Data"
+globs = ["**/*.woff"]
+fallthrough = true
