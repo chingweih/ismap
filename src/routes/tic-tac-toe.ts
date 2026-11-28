@@ -18,6 +18,13 @@ const fresh = {
   "Cloudflare-CDN-Cache-Control": "no-store",
 };
 
+const svgHeaders = {
+  ...fresh,
+  "Cache-Control": "no-cache, no-store, max-age=0, must-revalidate",
+  Pragma: "no-cache",
+  Expires: "0",
+};
+
 const endpoints = Object.values(IsmapApi.groups.ticTacToe.endpoints);
 const paths = new Set(endpoints.map((endpoint) => endpoint.path));
 
@@ -39,7 +46,7 @@ export const TicTacToeMethodFallback = HttpRouter.addAll(
 const headResponse = Effect.succeed(
   HttpServerResponse.empty({
     status: 200,
-    headers: { ...fresh, "Content-Type": svgContentType },
+    headers: { ...svgHeaders, "Content-Type": svgContentType },
   }),
 );
 
@@ -47,7 +54,7 @@ const readBoard = Effect.gen(function* () {
   const env = yield* WorkerBindings;
   const game = env.TIC_TAC_TOE.getByName("profile");
   const board = yield* Effect.tryPromise(() => game.board());
-  const image = yield* Effect.tryPromise(() => boardImage(board, fresh));
+  const image = yield* Effect.tryPromise(() => boardImage(board, svgHeaders));
   return HttpServerResponse.fromWeb(image);
 });
 
