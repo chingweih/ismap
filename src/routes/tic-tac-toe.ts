@@ -87,20 +87,12 @@ export const TicTacToeHandlers = HttpApiBuilder.group(IsmapApi, "ticTacToe", (ha
           (mode === undefined || mode === "navigate") &&
           !purpose?.includes("prefetch")
         ) {
-          const env = yield* WorkerBindings;
-          const game = env.TIC_TAC_TOE.getByName("profile");
           const [, x, , y] = click.value;
           const target = boardClick(x, y);
-          const changed = target && (yield* Effect.tryPromise(() => game.click(target)));
-          if (changed && url.hostname === "ismap.ethanhuang.me") {
-            yield* Effect.tryPromise(async () => {
-              const response = await fetch(env.CAMO_IMAGE_URL, {
-                method: "PURGE",
-                redirect: "error",
-                signal: AbortSignal.timeout(2000),
-              });
-              if (!response.ok) throw new Error(`Camo returned HTTP ${response.status}`);
-            }).pipe(Effect.catch((cause) => Effect.logWarning("GitHub image purge failed", cause)));
+          if (target) {
+            const env = yield* WorkerBindings;
+            const game = env.TIC_TAC_TOE.getByName("profile");
+            yield* Effect.tryPromise(() => game.click(target));
           }
           return HttpServerResponse.redirect("https://github.com/chingweih", {
             status: 303,
