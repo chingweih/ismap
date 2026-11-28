@@ -1,10 +1,11 @@
 import type { ComponentProps, ReactNode } from "react";
-import { artworkBounds, imageSize, imageTheme } from "./design";
+import { artworkBounds, imageSize } from "./design";
 import { ImageCaption } from "./image-caption";
 
 export function ImageLayout({
   title,
   message,
+  theme,
   children,
 }: ComponentProps<typeof ImageCaption> & { children: ReactNode }) {
   return (
@@ -13,12 +14,12 @@ export function ImageLayout({
         position: "relative",
         display: "flex",
         ...imageSize,
-        backgroundColor: imageTheme.background,
-        fontFamily: imageTheme.bodyFont,
-        color: imageTheme.text,
+        backgroundColor: theme.background,
+        fontFamily: theme.bodyFont,
+        color: theme.text,
       }}
     >
-      <ImageCaption title={title} message={message} />
+      <ImageCaption title={title} message={message} theme={theme} />
       <div style={{ position: "absolute", display: "flex", ...artworkBounds }}>{children}</div>
     </div>
   );

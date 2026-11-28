@@ -3,6 +3,7 @@ import { HttpApi, HttpApiEndpoint, HttpApiGroup, HttpApiSchema } from "effect/ht
 
 export const ticTacToePath = "/tic-tac-toe";
 export const ticTacToeImagePath = "/tic-tac-toe.svg";
+export const ticTacToeDarkImagePath = "/tic-tac-toe-dark.svg";
 export const svgContentType = "image/svg+xml";
 
 const boardSvg = Schema.String.pipe(HttpApiSchema.asText({ contentType: svgContentType }));
@@ -20,5 +21,12 @@ export const IsmapApi = HttpApi.make("ismap").add(
       error: boardReadError,
     }),
     HttpApiEndpoint.head("imageHead", ticTacToeImagePath, { success: HttpApiSchema.Empty(200) }),
+    HttpApiEndpoint.get("darkImage", ticTacToeDarkImagePath, {
+      success: boardSvg,
+      error: boardReadError,
+    }),
+    HttpApiEndpoint.head("darkImageHead", ticTacToeDarkImagePath, {
+      success: HttpApiSchema.Empty(200),
+    }),
   ),
 );

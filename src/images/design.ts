@@ -38,3 +38,13 @@ export const imageTheme = {
   headingFont: "Merriweather",
   bodyFont: "Roboto Slab",
 };
+
+export type ImageTheme = typeof imageTheme;
+
+export const darkImageTheme: ImageTheme = {
+  ...imageTheme,
+  background: "#1c1c1c",
+  ink: "#f1f1f1",
+  text: "#c8c8c8",
+  rule: "1px solid #505050",
+};

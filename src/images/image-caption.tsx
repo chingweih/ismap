@@ -1,6 +1,14 @@
-import { captionBounds, captionLines, imageTheme } from "./design";
+import { captionBounds, captionLines, type ImageTheme } from "./design";
 
-export function ImageCaption({ title, message }: { title: string; message: string }) {
+export function ImageCaption({
+  title,
+  message,
+  theme,
+}: {
+  title: string;
+  message: string;
+  theme: ImageTheme;
+}) {
   return (
     <div
       style={{
@@ -12,16 +20,16 @@ export function ImageCaption({ title, message }: { title: string; message: strin
     >
       <div
         style={{
-          fontFamily: imageTheme.headingFont,
+          fontFamily: theme.headingFont,
           fontSize: 23.2,
           fontWeight: 700,
           lineHeight: `${captionLines.title}px`,
-          color: imageTheme.ink,
+          color: theme.ink,
         }}
       >
         {title}
       </div>
-      <div style={{ ...captionLines.divider, borderTop: imageTheme.rule }} />
+      <div style={{ ...captionLines.divider, borderTop: theme.rule }} />
       <div style={{ fontSize: 12.992, lineHeight: `${captionLines.message}px` }}>{message}</div>
       <div style={{ display: "flex", marginTop: "auto", fontSize: 8, lineHeight: "10px" }}>
         ismap.<span style={{ fontWeight: 700 }}>ethanhuang.me</span>

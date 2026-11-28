@@ -2,6 +2,7 @@ import { Effect, Option, Schema } from "effect";
 import { HttpMethod, HttpRouter, HttpServerResponse } from "effect/http";
 import { HttpApiBuilder } from "effect/http-api";
 import { WorkerBindings } from "../bindings";
+import { darkImageTheme, imageTheme, type ImageTheme } from "../images/design";
 import { boardClick } from "../tic-tac-toe/board";
 import { boardImage } from "../tic-tac-toe/image";
 import { IsmapApi, svgContentType } from "./api";
@@ -50,13 +51,15 @@ const headResponse = Effect.succeed(
   }),
 );
 
-const readBoard = Effect.gen(function* () {
-  const env = yield* WorkerBindings;
-  const game = env.TIC_TAC_TOE.getByName("profile");
-  const board = yield* Effect.tryPromise(() => game.board());
-  const image = yield* Effect.tryPromise(() => boardImage(board, svgHeaders));
-  return HttpServerResponse.fromWeb(image);
-});
+function readBoard(theme: ImageTheme) {
+  return Effect.gen(function* () {
+    const env = yield* WorkerBindings;
+    const game = env.TIC_TAC_TOE.getByName("profile");
+    const board = yield* Effect.tryPromise(() => game.board());
+    const image = yield* Effect.tryPromise(() => boardImage(board, svgHeaders, theme));
+    return HttpServerResponse.fromWeb(image);
+  });
+}
 
 const recoverBoardRequest = Effect.catch((cause) =>
   Effect.as(
@@ -69,7 +72,9 @@ export const TicTacToeHandlers = HttpApiBuilder.group(IsmapApi, "ticTacToe", (ha
   handlers
     .handle("head", () => headResponse)
     .handle("imageHead", () => headResponse)
-    .handleRaw("image", () => readBoard.pipe(recoverBoardRequest))
+    .handle("darkImageHead", () => headResponse)
+    .handleRaw("image", () => readBoard(imageTheme).pipe(recoverBoardRequest))
+    .handleRaw("darkImage", () => readBoard(darkImageTheme).pipe(recoverBoardRequest))
     .handleRaw("board", ({ request }) =>
       Effect.gen(function* () {
         const url = new URL(request.originalUrl);
@@ -103,7 +108,7 @@ export const TicTacToeHandlers = HttpApiBuilder.group(IsmapApi, "ticTacToe", (ha
           });
         }
 
-        return yield* readBoard;
+        return yield* readBoard(imageTheme);
       }).pipe(recoverBoardRequest),
     ),
 );
