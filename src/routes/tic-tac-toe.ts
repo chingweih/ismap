@@ -58,7 +58,10 @@ export const TicTacToeHandlers = HttpApiBuilder.group(IsmapApi, "ticTacToe", (ha
           const [, x, , y] = click.value;
           const target = boardClick(x, y);
           if (target) yield* Effect.tryPromise(() => game.click(target));
-          return HttpServerResponse.redirect(ticTacToePath, { status: 303, headers: fresh });
+          return HttpServerResponse.redirect("https://github.com/chingweih", {
+            status: 303,
+            headers: fresh,
+          });
         }
 
         const board = yield* Effect.tryPromise(() => game.board());
