@@ -5,6 +5,9 @@ workers_dev = false
 preview_urls = false
 routes = [{ pattern = "ismap.ethanhuang.me", custom_domain = true }]
 
+[vars]
+CAMO_IMAGE_URL = "https://camo.githubusercontent.com/819ca4398027309e22bc9c5157c7d6d1bce999cbc39b1afc9025955337d7536c/68747470733a2f2f69736d61702e657468616e6875616e672e6d652f7469632d7461632d746f652e737667"
+
 [exports.TicTacToe]
 type = "durable-object"
 storage = "sqlite"

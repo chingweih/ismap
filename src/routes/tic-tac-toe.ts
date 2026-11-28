@@ -4,7 +4,7 @@ import { HttpApiBuilder } from "effect/http-api";
 import { WorkerBindings } from "../bindings";
 import { boardClick } from "../tic-tac-toe/board";
 import { boardImage } from "../tic-tac-toe/image";
-import { IsmapApi, svgContentType, ticTacToePath } from "./api";
+import { IsmapApi, svgContentType } from "./api";
 
 const coordinate = Schema.String.check(Schema.isPattern(/^\d{1,3}$/)).pipe(
   Schema.decodeTo(Schema.NumberFromString),
@@ -18,35 +18,55 @@ const fresh = {
   "Cloudflare-CDN-Cache-Control": "no-store",
 };
 
-const allowedMethods = Object.values(IsmapApi.groups.ticTacToe.endpoints).map(
-  (endpoint) => endpoint.method,
-);
-const methodNotAllowed = HttpServerResponse.text("Method not allowed", {
-  status: 405,
-  headers: { ...fresh, Allow: allowedMethods.join(", ") },
-});
+const endpoints = Object.values(IsmapApi.groups.ticTacToe.endpoints);
+const paths = new Set(endpoints.map((endpoint) => endpoint.path));
 
 export const TicTacToeMethodFallback = HttpRouter.addAll(
-  [...HttpMethod.all]
-    .filter((method) => !allowedMethods.some((allowed) => allowed === method))
-    .map((method) => HttpRouter.route(method, ticTacToePath, methodNotAllowed)),
+  [...paths].flatMap((path) => {
+    const allowedMethods = endpoints
+      .filter((endpoint) => endpoint.path === path)
+      .map((endpoint) => endpoint.method);
+    const methodNotAllowed = HttpServerResponse.text("Method not allowed", {
+      status: 405,
+      headers: { ...fresh, Allow: allowedMethods.join(", ") },
+    });
+    return [...HttpMethod.all]
+      .filter((method) => !allowedMethods.some((allowed) => allowed === method))
+      .map((method) => HttpRouter.route(method, path, methodNotAllowed));
+  }),
+);
+
+const headResponse = Effect.succeed(
+  HttpServerResponse.empty({
+    status: 200,
+    headers: { ...fresh, "Content-Type": svgContentType },
+  }),
+);
+
+const readBoard = Effect.gen(function* () {
+  const env = yield* WorkerBindings;
+  const game = env.TIC_TAC_TOE.getByName("profile");
+  const board = yield* Effect.tryPromise(() => game.board());
+  const image = yield* Effect.tryPromise(() => boardImage(board, fresh));
+  return HttpServerResponse.fromWeb(image);
+});
+
+const recoverBoardRequest = Effect.catch((cause) =>
+  Effect.as(
+    Effect.logError("Tic-tac-toe request failed", cause),
+    HttpServerResponse.text("Could not load the board", { status: 500, headers: fresh }),
+  ),
 );
 
 export const TicTacToeHandlers = HttpApiBuilder.group(IsmapApi, "ticTacToe", (handlers) =>
   handlers
-    .handle("head", () =>
-      Effect.succeed(
-        HttpServerResponse.empty({
-          status: 200,
-          headers: { ...fresh, "Content-Type": svgContentType },
-        }),
-      ),
-    )
+    .handle("head", () => headResponse)
+    .handle("imageHead", () => headResponse)
+    .handleRaw("image", () => readBoard.pipe(recoverBoardRequest))
     .handleRaw("board", ({ request }) =>
       Effect.gen(function* () {
-        const env = yield* WorkerBindings;
-        const game = env.TIC_TAC_TOE.getByName("profile");
-        const click = parseClick(new URL(request.originalUrl).search);
+        const url = new URL(request.originalUrl);
+        const click = parseClick(url.search);
         const mode = request.headers["sec-fetch-mode"];
         const purpose = request.headers["sec-purpose"] ?? request.headers["purpose"];
 
@@ -55,28 +75,28 @@ export const TicTacToeHandlers = HttpApiBuilder.group(IsmapApi, "ticTacToe", (ha
           (mode === undefined || mode === "navigate") &&
           !purpose?.includes("prefetch")
         ) {
+          const env = yield* WorkerBindings;
+          const game = env.TIC_TAC_TOE.getByName("profile");
           const [, x, , y] = click.value;
           const target = boardClick(x, y);
-          if (target) yield* Effect.tryPromise(() => game.click(target));
+          const changed = target && (yield* Effect.tryPromise(() => game.click(target)));
+          if (changed && url.hostname === "ismap.ethanhuang.me") {
+            yield* Effect.tryPromise(async () => {
+              const response = await fetch(env.CAMO_IMAGE_URL, {
+                method: "PURGE",
+                redirect: "error",
+                signal: AbortSignal.timeout(2000),
+              });
+              if (!response.ok) throw new Error(`Camo returned HTTP ${response.status}`);
+            }).pipe(Effect.catch((cause) => Effect.logWarning("GitHub image purge failed", cause)));
+          }
           return HttpServerResponse.redirect("https://github.com/chingweih", {
             status: 303,
             headers: fresh,
           });
         }
 
-        const board = yield* Effect.tryPromise(() => game.board());
-        const image = yield* Effect.tryPromise(() => boardImage(board, fresh));
-        return HttpServerResponse.fromWeb(image);
-      }).pipe(
-        Effect.catch((cause) =>
-          Effect.gen(function* () {
-            yield* Effect.logError("Tic-tac-toe request failed", cause);
-            return HttpServerResponse.text("Could not load the board", {
-              status: 500,
-              headers: fresh,
-            });
-          }),
-        ),
-      ),
+        return yield* readBoard;
+      }).pipe(recoverBoardRequest),
     ),
 );
