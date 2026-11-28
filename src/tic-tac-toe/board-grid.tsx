@@ -1,28 +1,30 @@
 import type { CSSProperties } from "react";
-import { artworkBounds, type ImageTheme } from "../images/design";
-import { grid, type Board } from "./board";
+import type { ImageGeometry, ImageTheme } from "../images/design";
+import { gridColumns, type Board } from "./board";
 
 function BoardCell({
   mark,
   index,
   theme,
+  cellSize,
 }: {
   mark: Board[number];
   index: number;
   theme: ImageTheme;
+  cellSize: number;
 }) {
-  const column = index % grid.columns;
-  const row = Math.floor(index / grid.columns);
+  const column = index % gridColumns;
+  const row = Math.floor(index / gridColumns);
 
   const style: CSSProperties = {
     position: "absolute",
     display: "flex",
     alignItems: "center",
     justifyContent: "center",
-    left: column * grid.cellSize,
-    top: row * grid.cellSize,
-    width: grid.cellSize,
-    height: grid.cellSize,
+    left: column * cellSize,
+    top: row * cellSize,
+    width: cellSize,
+    height: cellSize,
     borderRight: theme.rule,
     borderBottom: theme.rule,
     fontFamily: theme.bodyFont,
@@ -36,18 +38,28 @@ function BoardCell({
   return <div style={style}>{mark}</div>;
 }
 
-export function BoardGrid({ board, theme }: { board: Board; theme: ImageTheme }) {
+export function BoardGrid({
+  board,
+  theme,
+  bounds,
+}: {
+  board: Board;
+  theme: ImageTheme;
+  bounds: ImageGeometry["artwork"];
+}) {
+  const cellSize = bounds.width / gridColumns;
+
   return (
     <div
       style={{
         position: "relative",
         display: "flex",
-        width: artworkBounds.width,
-        height: artworkBounds.height,
+        width: bounds.width,
+        height: bounds.height,
       }}
     >
       {board.map((mark, index) => (
-        <BoardCell key={index} mark={mark} index={index} theme={theme} />
+        <BoardCell key={index} mark={mark} index={index} theme={theme} cellSize={cellSize} />
       ))}
     </div>
   );

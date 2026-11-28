@@ -1,21 +1,19 @@
-export const imageSize = { width: 593, height: 300 };
+const wideSize = { width: 593, height: 300 };
+const wideInset = { x: 45, y: 39 };
+const wideGridSize = wideSize.height - 2 * wideInset.y;
 
-const inset = { x: 45, y: 39 };
-const columnHeight = imageSize.height - 2 * inset.y;
-
-export const captionBounds = {
-  left: inset.x,
-  top: inset.y,
-  width: 156,
-  height: columnHeight,
+export const wideImageGeometry = {
+  size: wideSize,
+  caption: { left: wideInset.x, top: wideInset.y, width: 156, height: wideGridSize },
+  artwork: {
+    left: wideSize.width - wideInset.x - wideGridSize,
+    top: wideInset.y,
+    width: wideGridSize,
+    height: wideGridSize,
+  },
 };
 
-export const artworkBounds = {
-  left: imageSize.width - inset.x - columnHeight,
-  top: inset.y,
-  width: columnHeight,
-  height: columnHeight,
-};
+export type ImageGeometry = typeof wideImageGeometry;
 
 export const captionLines = {
   title: 29,
@@ -29,6 +27,26 @@ export const captionTextHeight =
   captionLines.divider.marginTop +
   captionLines.divider.marginBottom +
   captionLines.message;
+
+const compactSize = { width: 224, height: 300 };
+const compactInset = { x: 22, y: 16 };
+const compactGridSize = compactSize.width - 2 * compactInset.x;
+
+export const compactImageGeometry = {
+  size: compactSize,
+  caption: {
+    left: compactInset.x,
+    top: compactInset.y,
+    width: compactGridSize,
+    height: compactSize.height - 2 * compactInset.y,
+  },
+  artwork: {
+    left: compactInset.x,
+    top: compactInset.y + captionTextHeight + 10,
+    width: compactGridSize,
+    height: compactGridSize,
+  },
+} satisfies ImageGeometry;
 
 export const imageTheme = {
   background: "#f1f1f1",

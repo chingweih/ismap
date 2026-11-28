@@ -1,13 +1,15 @@
-import { captionBounds, captionLines, type ImageTheme } from "./design";
+import { captionLines, type ImageGeometry, type ImageTheme } from "./design";
 
 export function ImageCaption({
   title,
   message,
   theme,
+  bounds,
 }: {
   title: string;
   message: string;
   theme: ImageTheme;
+  bounds: ImageGeometry["caption"];
 }) {
   return (
     <div
@@ -15,7 +17,7 @@ export function ImageCaption({
         position: "absolute",
         display: "flex",
         flexDirection: "column",
-        ...captionBounds,
+        ...bounds,
       }}
     >
       <div

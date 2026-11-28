@@ -1,12 +1,11 @@
-import { artworkBounds, captionBounds, captionTextHeight } from "../images/design";
+import { captionTextHeight, type ImageGeometry } from "../images/design";
 
-const columns = 3;
-export const grid = { columns, cellSize: artworkBounds.width / columns };
+export const gridColumns = 3;
 
 type Mark = "O" | "X";
 export type Board = readonly (Mark | null)[];
 
-export const emptyBoard: Board = Array.from({ length: grid.columns ** 2 }, () => null);
+export const emptyBoard: Board = Array.from({ length: gridColumns ** 2 }, () => null);
 
 const winningLines = [
   [0, 1, 2],
@@ -34,19 +33,24 @@ export function boardStatus(board: Board) {
 
 export type BoardClick = { kind: "cell"; index: number } | { kind: "restart" };
 
-export function boardClick(x: number, y: number): BoardClick | undefined {
-  const column = Math.floor((x - artworkBounds.left) / grid.cellSize);
-  const row = Math.floor((y - artworkBounds.top) / grid.cellSize);
+export function boardClick(
+  x: number,
+  y: number,
+  { artwork, caption }: ImageGeometry,
+): BoardClick | undefined {
+  const cellSize = artwork.width / gridColumns;
+  const column = Math.floor((x - artwork.left) / cellSize);
+  const row = Math.floor((y - artwork.top) / cellSize);
 
-  if (column >= 0 && column < grid.columns && row >= 0 && row < grid.columns) {
-    return { kind: "cell", index: row * grid.columns + column };
+  if (column >= 0 && column < gridColumns && row >= 0 && row < gridColumns) {
+    return { kind: "cell", index: row * gridColumns + column };
   }
 
   if (
-    x >= captionBounds.left &&
-    x < captionBounds.left + captionBounds.width &&
-    y >= captionBounds.top &&
-    y < captionBounds.top + captionTextHeight
+    x >= caption.left &&
+    x < caption.left + caption.width &&
+    y >= caption.top &&
+    y < caption.top + captionTextHeight
   ) {
     return { kind: "restart" };
   }
