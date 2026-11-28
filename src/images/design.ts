@@ -1,4 +1,14 @@
-export const imageSize = { width: 593, height: 300 };
+const imageSize = { width: 593, height: 300 };
+const pixelRatio = 2;
+
+export function imagePixels(cssPixels: number) {
+  return cssPixels * pixelRatio;
+}
+
+export const pngSize = {
+  width: imagePixels(imageSize.width),
+  height: imagePixels(imageSize.height),
+};
 
 const inset = { x: 45, y: 39 };
 const columnHeight = imageSize.height - 2 * inset.y;
@@ -17,6 +27,15 @@ export const artworkBounds = {
   height: columnHeight,
 };
 
+export function pngBounds({ left, top, width, height }: typeof captionBounds) {
+  return {
+    left: imagePixels(left),
+    top: imagePixels(top),
+    width: imagePixels(width),
+    height: imagePixels(height),
+  };
+}
+
 export const captionLines = {
   title: 29,
   divider: { height: 1, marginTop: 4, marginBottom: 5 },
@@ -34,7 +53,7 @@ export const imageTheme = {
   background: "#f1f1f1",
   ink: "#121212",
   text: "#363636",
-  rule: "1px solid #dadada",
+  rule: `${imagePixels(1)}px solid #dadada`,
   headingFont: "Merriweather",
   bodyFont: "Roboto Slab",
 };

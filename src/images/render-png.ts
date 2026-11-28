@@ -3,7 +3,7 @@ import robotoSlabRegular from "@fontsource/roboto-slab/files/roboto-slab-latin-4
 import robotoSlabBold from "@fontsource/roboto-slab/files/roboto-slab-latin-700-normal.woff";
 import { ImageResponse, type FontConfig, type ImageResponseOptions } from "cf-workers-og/workerd";
 import type { ReactNode } from "react";
-import { imageSize, imageTheme } from "./design";
+import { imageTheme, pngSize } from "./design";
 
 const fonts = [
   { name: imageTheme.headingFont, data: merriweatherBold, weight: 700 },
@@ -12,5 +12,5 @@ const fonts = [
 ] satisfies FontConfig[];
 
 export function renderPng(image: ReactNode, headers: NonNullable<ImageResponseOptions["headers"]>) {
-  return ImageResponse.create(image, { ...imageSize, fonts, headers });
+  return ImageResponse.create(image, { ...pngSize, fonts, headers });
 }
