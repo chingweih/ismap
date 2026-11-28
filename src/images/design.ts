@@ -1,0 +1,40 @@
+export const imageSize = { width: 593, height: 300 };
+
+const inset = { x: 45, y: 39 };
+const columnHeight = imageSize.height - 2 * inset.y;
+
+export const captionBounds = {
+  left: inset.x,
+  top: inset.y,
+  width: 156,
+  height: columnHeight,
+};
+
+export const artworkBounds = {
+  left: imageSize.width - inset.x - columnHeight,
+  top: inset.y,
+  width: columnHeight,
+  height: columnHeight,
+};
+
+export const captionLines = {
+  title: 29,
+  divider: { height: 1, marginTop: 4, marginBottom: 5 },
+  message: 17,
+};
+
+export const captionTextHeight =
+  captionLines.title +
+  captionLines.divider.height +
+  captionLines.divider.marginTop +
+  captionLines.divider.marginBottom +
+  captionLines.message;
+
+export const imageTheme = {
+  background: "#f1f1f1",
+  ink: "#121212",
+  text: "#363636",
+  rule: "1px solid #dadada",
+  headingFont: "Merriweather",
+  bodyFont: "Roboto Slab",
+};
